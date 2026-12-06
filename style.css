@@ -1,0 +1,156 @@
+html, body{
+    min-height: 100%;
+    margin: 0;
+}
+body{
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+main{
+    flex: 1;
+}
+footer{
+    background-color:#10b981;
+    color: white;
+    text-align: center;
+    padding: 0.5rem 0; 
+    font-size: 0.875rem;
+}
+
+/* Customizações CSS extras para complementar o Tailwind */
+/* Animação suave para transição de abas */ 
+.tab-content { 
+    animation: fadeIn 0.25s ease-in-out; 
+} 
+@keyframes fadeIn { 
+    from { 
+        opacity: 0; 
+        transform: translateY(4px);
+     } 
+     to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    } 
+} /* Personalização das abas de navegação */ 
+.tab-btn { 
+    transition: all 0.2s ease-in-out; 
+    white-space: nowrap; 
+} /* Ajuste fino para scroll da tabela no mobile */
+ .overflow-x-auto { 
+    scrollbar-width: thin; 
+    scrollbar-color: #cbd5e1 #f1f5f9; 
+} 
+.overflow-x-auto::-webkit-scrollbar { 
+    height: 6px; 
+} 
+.overflow-x-auto::-webkit-scrollbar-track { 
+    background: #f1f5f9; 
+} 
+.overflow-x-auto::-webkit-scrollbar-thumb { 
+    background-color: #cbd5e1; 
+    border-radius: 3px; 
+} 
+/* Estilo para campos em foco */
+input:focus, select:focus, textarea:focus { 
+    border-color: #10b981 !important; 
+}
+
+/* CONFIGURAÇÃO DE IMPRESSÃO DOS RELATÓRIOS */
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    #tab-relatorios,
+    #tab-relatorios * {
+        visibility: visible !important;
+    }
+
+    #tab-relatorios {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    #tab-relatorios .shadow-sm {
+        box-shadow: none !important;
+    }
+
+    #tab-relatorios .overflow-x-auto {
+        overflow: visible !important;
+    }
+
+    #tab-relatorios table {
+        width: 100%;
+        font-size: 10px;
+    }
+
+    #tab-relatorios th,
+    #tab-relatorios td {
+        padding: 6px;
+    }
+}
+
+@media print {
+    body {
+        background: white !important;
+    }
+
+    nav,
+    header,
+    footer,
+    .no-print,
+    #alert-box {
+        display: none !important;
+    }
+
+    main {
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    #tab-relatorios {
+        display: block !important;
+    }
+
+    #rel-opcoes,
+    #rel-area-conteudo.hidden {
+        display: none !important;
+    }
+
+    .rel-painel.hidden {
+        display: none !important;
+    }
+
+    .rel-painel:not(.hidden) {
+        display: block !important;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 6px !important;
+        font-size: 10px;
+    }
+
+    h2, h3 {
+        page-break-after: avoid;
+    }
+}

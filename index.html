@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SisSocial | Gestão de Benefícios Eventuais</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="/PEX3.6/favicon.ico">
+</head>
+
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex flex-col">
+
+<header class="bg-emerald-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="bg-white text-emerald-800 p-3 rounded-lg text-2xl">
+                <i class="fa-solid fa-hands-holding-child"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold">SisSocial | Assistência Social Municipal</h1>
+                <p class="text-xs text-emerald-200">Projeto de Extensão ADS — ODS 1: Erradicação da Pobreza</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-emerald-800 px-3 py-2 rounded-lg text-xs">
+                <i class="fa-solid fa-flask"></i>
+                Ambiente demonstrativo
+            </div>
+
+            <div class="flex items-center gap-2">
+                <label for="perfil-atual" class="text-xs font-semibold">Perfil:</label>
+                <select id="perfil-atual" onchange="alterarPerfil()"
+                    class="bg-white text-slate-800 rounded-lg px-3 py-2 text-sm">
+                    <option value="CRAS">CRAS</option>
+                    <option value="DEPARTAMENTO">Departamento</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-4 py-4 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
+            <i class="fa-solid fa-chart-line mr-1"></i> Dashboard
+        </button>
+        <button onclick="switchTab('familias')" id="btn-familias" class="tab-btn px-4 py-4 text-sm font-semibold border-b-2 border-transparent text-slate-600 whitespace-nowrap">
+            <i class="fa-solid fa-users mr-1"></i> Famílias
+        </button>
+        <button onclick="switchTab('encaminhamentos')" id="btn-encaminhamentos" class="tab-btn px-4 py-4 text-sm font-semibold border-b-2 border-transparent text-slate-600 whitespace-nowrap">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Encaminhamentos
+        </button>
+        <button onclick="switchTab('departamento')" id="btn-departamento" class="tab-btn px-4 py-4 text-sm font-semibold border-b-2 border-transparent text-slate-600 whitespace-nowrap">
+            <i class="fa-solid fa-clipboard-check mr-1"></i> Análise
+        </button>
+        <button onclick="switchTab('entregas')" id="btn-entregas" class="tab-btn px-4 py-4 text-sm font-semibold border-b-2 border-transparent text-slate-600 whitespace-nowrap">
+            <i class="fa-solid fa-box-open mr-1"></i> Concessões e entregas
+        </button>
+        <button onclick="switchTab('relatorios')" id="btn-relatorios" class="tab-btn px-4 py-4 text-sm font-semibold border-b-2 border-transparent text-slate-600 whitespace-nowrap">
+            <i class="fa-solid fa-file-lines mr-1"></i> Relatórios
+        </button>
+    </div>
+</nav>
+
+<main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <div id="alert-box" class="hidden mb-6 p-4 rounded-lg shadow-sm flex items-center justify-between text-white">
+        <span id="alert-message" class="font-medium"></span>
+        <button onclick="closeAlert()" class="font-bold text-xl">&times;</button>
+    </div>
+
+    <div id="perfil-aviso" class="mb-5 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3 text-sm">
+        <i class="fa-solid fa-circle-info mr-1"></i>
+        Perfil demonstrativo ativo: <strong id="perfil-aviso-texto">CRAS</strong>.
+        A troca de perfil simula os diferentes setores do sistema.
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+        <div>
+            <h2 class="text-xl font-bold">Painel de Gestão</h2>
+            <p class="text-sm text-slate-500">Visão geral dos registros do sistema demonstrativo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <p class="text-xs font-bold uppercase text-slate-500">Famílias cadastradas</p>
+                <h3 id="stat-familias" class="text-3xl font-bold text-emerald-700">0</h3>
+            </div>
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <p class="text-xs font-bold uppercase text-slate-500">Encaminhamentos</p>
+                <h3 id="stat-encaminhamentos" class="text-3xl font-bold text-blue-700">0</h3>
+            </div>
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <p class="text-xs font-bold uppercase text-slate-500">Aguardando análise</p>
+                <h3 id="stat-pendentes" class="text-3xl font-bold text-amber-600">0</h3>
+            </div>
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <p class="text-xs font-bold uppercase text-slate-500">Entregas registradas</p>
+                <h3 id="stat-entregas" class="text-3xl font-bold text-purple-700">0</h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <h3 class="font-bold mb-4">Encaminhamentos por situação</h3>
+                <div class="relative h-64"><canvas id="chartStatus"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border shadow-sm">
+                <h3 class="font-bold mb-4">Entregas por tipo de benefício</h3>
+                <div class="relative h-64"><canvas id="chartBeneficios"></canvas></div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border shadow-sm">
+            <h3 class="font-bold mb-3">Movimentações recentes</h3>
+            <div id="dashboard-historico" class="space-y-3 text-sm">
+                <p class="text-slate-500">Nenhuma movimentação registrada.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAMÍLIAS -->
+    <section id="tab-familias" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1 bg-white p-6 rounded-xl border shadow-sm">
+                <h2 class="font-bold text-lg mb-1">Cadastro de família</h2>
+                <p class="text-xs text-slate-500 mb-5">Cadastre a pessoa responsável e informações familiares demonstrativas.</p>
+
+                <form id="form-familia" onsubmit="salvarFamilia(event)" class="space-y-3">
+                    <div>
+                        <label class="form-label">Nome do responsável *</label>
+                        <input id="fam-nome" required class="form-input" type="text">
+                    </div>
+                    <div>
+                        <label class="form-label">CPF demonstrativo *</label>
+                        <input id="fam-cpf" required maxlength="14" placeholder="000.000.000-00" oninput="mascaraCPF(this)" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">NIS / CadÚnico</label>
+                        <input id="fam-nis" maxlength="14" oninput="formatarNIS(this)" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Bairro / comunidade *</label>
+                        <input id="fam-bairro" required class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">CRAS de referência *</label>
+                        <select id="fam-unidade" required class="form-input">
+                            <option value="CRAS Central">CRAS Central</option>
+                            <option value="CRAS Norte">CRAS Norte</option>
+                            <option value="CRAS Sul">CRAS Sul</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Telefone</label>
+                        <input id="fam-telefone" maxlength="15" oninput="mascaraTelefone(this)" class="form-input">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="form-label">Dependentes</label>
+                            <input id="fam-dependentes" type="number" min="0" value="0" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Renda familiar (R$)</label>
+                            <input id="fam-renda" type="number" min="0" step="0.01" value="0" class="form-input">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">Observações</label>
+                        <textarea id="fam-obs" rows="3" class="form-input"></textarea>
+                    </div>
+                    <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg py-2.5 font-semibold">
+                        <i class="fa-solid fa-save mr-1"></i> Salvar família
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl border shadow-sm">
+                <div class="flex flex-col sm:flex-row justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="font-bold text-lg">Famílias cadastradas</h2>
+                        <p class="text-xs text-slate-500">Consulta dos registros existentes.</p>
+                    </div>
+                    <input id="busca-familias" oninput="renderizarFamilias()" placeholder="Buscar família..." class="form-input sm:max-w-xs">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+    <tr>
+        <th class="p-3">Benefício</th>
+        <th class="p-3">Solicitações</th>
+        <th class="p-3">Unidades solicitadas</th>
+        <th class="p-3">Concessões</th>
+        <th class="p-3">Unidades concedidas</th>
+        <th class="p-3">Entregas</th>
+    </tr>
+</thead>
+                        <tbody id="tabela-familias" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ENCAMINHAMENTOS DO CRAS -->
+    <section id="tab-encaminhamentos" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <h2 class="text-lg font-bold">Novo encaminhamento</h2>
+            <p class="text-sm text-slate-500 mb-5">O CRAS encaminha ao Departamento a solicitação fundamentada da equipe de referência.</p>
+
+            <form id="form-encaminhamento" onsubmit="criarEncaminhamento(event)" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label">Família *</label>
+                        <select id="enc-familia" required class="form-input">
+                            <option value="">Selecione uma família</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Profissional responsável pelo encaminhamento *</label>
+                        <input id="enc-responsavel" required class="form-input" placeholder="Nome do profissional">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Justificativa técnica da equipe de referência *</label>
+                    <textarea id="enc-justificativa" required rows="4" class="form-input" placeholder="Descreva a avaliação e a justificativa para a solicitação dos benefícios."></textarea>
+                </div>
+
+                <div class="border rounded-xl p-4 bg-slate-50">
+                    <div class="flex flex-col sm:flex-row justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-bold">Benefícios solicitados</h3>
+                            <p class="text-xs text-slate-500">É possível solicitar mais de um benefício no mesmo encaminhamento.</p>
+                        </div>
+                        <button type="button" onclick="adicionarBeneficioSolicitado()" class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg">
+                            <i class="fa-solid fa-plus mr-1"></i> Adicionar benefício
+                        </button>
+                    </div>
+                    <div id="lista-beneficios-solicitados" class="space-y-3"></div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-bold">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> Encaminhar ao Departamento
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <h2 class="font-bold text-lg mb-4">Acompanhamento dos encaminhamentos</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                        <tr>
+                            <th class="p-3">Protocolo</th>
+                            <th class="p-3">Família</th>
+                            <th class="p-3">Data</th>
+                            <th class="p-3">Situação</th>
+                            <th class="p-3">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-encaminhamentos" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEPARTAMENTO -->
+    <section id="tab-departamento" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <h2 class="text-lg font-bold">Central de análise do Departamento</h2>
+            <p class="text-sm text-slate-500 mb-5">Analise os encaminhamentos recebidos e registre decisões por benefício solicitado.</p>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                        <tr>
+                            <th class="p-3">Protocolo</th>
+                            <th class="p-3">Família</th>
+                            <th class="p-3">Origem</th>
+                            <th class="p-3">Data</th>
+                            <th class="p-3">Situação</th>
+                            <th class="p-3">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-analise" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="painel-analise" class="hidden bg-white p-6 rounded-xl border shadow-sm">
+            <div class="flex justify-between items-start gap-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold">Análise do encaminhamento</h3>
+                    <p id="analise-protocolo" class="text-sm text-slate-500"></p>
+                </div>
+                <button type="button" onclick="fecharAnalise()" class="text-slate-500 text-xl">&times;</button>
+            </div>
+
+            <div id="analise-dados-familia" class="bg-slate-50 rounded-lg p-4 mb-4 text-sm"></div>
+            <div id="analise-justificativa" class="border rounded-lg p-4 mb-4 text-sm"></div>
+
+            <div id="analise-complementacao" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                <h4 class="font-bold text-amber-800 mb-2">Solicitar complementação ao CRAS</h4>
+                <textarea id="texto-complementacao" rows="3" class="form-input" placeholder="Descreva quais informações precisam ser complementadas."></textarea>
+                <button type="button" onclick="solicitarComplementacao()" class="mt-3 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                    Enviar solicitação
+                </button>
+            </div>
+
+            <div id="analise-beneficios" class="space-y-4"></div>
+
+            <div class="mt-5 border-t pt-4">
+                <label class="form-label">Profissional responsável pela concessão / decisão *</label>
+                <input id="analise-responsavel-concessao" type="text" class="form-input" placeholder="Nome do profissional responsável">
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2 justify-end">
+                <button type="button" onclick="mostrarCampoComplementacao()" class="border border-amber-500 text-amber-700 px-4 py-2 rounded-lg text-sm font-semibold">
+                    Solicitar complementação
+                </button>
+                <button type="button" onclick="salvarDecisaoEncaminhamento()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg font-semibold">
+                    Salvar decisões
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONCESSÕES E ENTREGAS -->
+    <section id="tab-entregas" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <h2 class="text-lg font-bold">Concessões aprovadas</h2>
+            <p class="text-sm text-slate-500 mb-5">Somente benefícios aprovados podem receber registro de entrega.</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                        <tr>
+                            <th class="p-3">Família</th>
+                            <th class="p-3">Benefício</th>
+                            <th class="p-3">Aprovado</th>
+                            <th class="p-3">Entregue</th>
+                            <th class="p-3">Saldo</th>
+                            <th class="p-3">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-concessoes" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <h2 class="font-bold text-lg mb-4">Histórico de entregas</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                        <tr>
+                            <th class="p-3">Data</th>
+                            <th class="p-3">Família</th>
+                            <th class="p-3">Benefício</th>
+                            <th class="p-3">Quantidade</th>
+                            <th class="p-3">Responsável</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-entregas" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+<section id="tab-relatorios" class="tab-content hidden space-y-6">
+
+    <div class="bg-white p-6 rounded-xl border shadow-sm">
+        <div class="mb-6">
+            <h2 class="text-lg font-bold">Relatórios de gestão</h2>
+            <p class="text-sm text-slate-500">
+                Selecione o relatório que deseja consultar.
+            </p>
+        </div>
+
+        <!-- OPÇÕES DE RELATÓRIO -->
+        <div id="rel-opcoes" class="grid grid-cols-1 sm:grid-cols-2 gap-4 no-print">
+
+            <button type="button" onclick="selecionarRelatorio('gerencial')"
+                class="text-left border rounded-xl p-5 hover:border-emerald-500 hover:bg-emerald-50 transition">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fa-solid fa-chart-pie text-2xl text-emerald-600"></i>
+                    <h3 class="font-bold">Relatório gerencial</h3>
+                </div>
+                <p class="text-sm text-slate-500">
+                    Totais de encaminhamentos, concessões, entregas e situação dos processos.
+                </p>
+            </button>
+
+            <button type="button" onclick="selecionarRelatorio('beneficios')"
+                class="text-left border rounded-xl p-5 hover:border-blue-500 hover:bg-blue-50 transition">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fa-solid fa-boxes-stacked text-2xl text-blue-600"></i>
+                    <h3 class="font-bold">Por benefício</h3>
+                </div>
+                <p class="text-sm text-slate-500">
+                    Comparativo entre quantidades solicitadas, concedidas e entregues por modalidade.
+                </p>
+            </button>
+
+            <button type="button" onclick="selecionarRelatorio('nominal')"
+                class="text-left border rounded-xl p-5 hover:border-purple-500 hover:bg-purple-50 transition">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fa-solid fa-users text-2xl text-purple-600"></i>
+                    <h3 class="font-bold">Relatório nominal</h3>
+                </div>
+                <p class="text-sm text-slate-500">
+                    Histórico e quantitativos agrupados por responsável familiar.
+                </p>
+            </button>
+
+            <button type="button" onclick="selecionarRelatorio('profissionais')"
+                class="text-left border rounded-xl p-5 hover:border-amber-500 hover:bg-amber-50 transition">
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fa-solid fa-user-tie text-2xl text-amber-600"></i>
+                    <h3 class="font-bold">Responsáveis e tramitação</h3>
+                </div>
+                <p class="text-sm text-slate-500">
+                    Identificação dos profissionais responsáveis pelos encaminhamentos, concessões e entregas.
+                </p>
+            </button>
+
+        </div>
+
+        <!-- ÁREA DOS RELATÓRIOS -->
+        <div id="rel-area-conteudo" class="hidden">
+
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-5 no-print">
+                <div>
+                    <h3 id="rel-titulo-atual" class="font-bold text-lg"></h3>
+                    <p class="text-xs text-slate-500">
+                        Os filtros serão aplicados ao relatório selecionado.
+                    </p>
+                </div>
+
+                <button type="button" onclick="voltarRelatorios()"
+                    class="border rounded-lg px-4 py-2 text-sm font-semibold hover:bg-slate-50">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>
+                    Voltar aos relatórios
+                </button>
+            </div>
+
+            <!-- FILTROS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5 no-print">
+                <div>
+                    <label class="form-label">Data inicial</label>
+                    <input type="date" id="rel-inicio" class="form-input">
+                </div>
+
+                <div>
+                    <label class="form-label">Data final</label>
+                    <input type="date" id="rel-fim" class="form-input">
+                </div>
+
+                <div>
+                    <label class="form-label">CRAS de origem</label>
+                    <select id="rel-unidade" class="form-input">
+                        <option value="todos">Todos</option>
+                        <option value="CRAS Central">CRAS Central</option>
+                        <option value="CRAS Norte">CRAS Norte</option>
+                        <option value="CRAS Sul">CRAS Sul</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-6 no-print">
+                <button onclick="gerarRelatorio()"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                    <i class="fa-solid fa-filter mr-1"></i>
+                    Aplicar filtros
+                </button>
+
+                <button onclick="limparRelatorio()"
+                    class="border px-4 py-2 rounded-lg text-sm">
+                    Limpar filtros
+                </button>
+
+                <button onclick="exportarCSV()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                    <i class="fa-solid fa-file-csv mr-1"></i>
+                    Exportar CSV
+                </button>
+
+                <button onclick="window.print()"
+                    class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm">
+                    <i class="fa-solid fa-print mr-1"></i>
+                    Imprimir / PDF
+                </button>
+            </div>
+
+            <p id="rel-periodo" class="text-sm font-semibold text-emerald-700 mb-5">
+                Todo o período
+            </p>
+
+            <!-- RELATÓRIO GERENCIAL -->
+            <div id="rel-painel-gerencial" class="rel-painel hidden">
+
+                <h3 class="font-bold text-base mb-3">Resumo gerencial</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-7">
+
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-xs uppercase font-bold text-blue-700">Encaminhamentos</p>
+                        <strong id="rel-encaminhamentos" class="text-2xl">0</strong>
+                    </div>
+
+                    <div class="bg-emerald-50 p-4 rounded-lg">
+                        <p class="text-xs uppercase font-bold text-emerald-700">Concessões</p>
+                        <strong id="rel-concessoes" class="text-2xl">0</strong>
+                    </div>
+
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <p class="text-xs uppercase font-bold text-purple-700">Unidades entregues</p>
+                        <strong id="rel-unidades-entregues" class="text-2xl">0</strong>
+                    </div>
+
+                    <div class="bg-amber-50 p-4 rounded-lg">
+                        <p class="text-xs uppercase font-bold text-amber-700">Famílias alcançadas</p>
+                        <strong id="rel-familias" class="text-2xl">0</strong>
+                    </div>
+                </div>
+
+                <h3 class="font-bold text-base mb-3">Situação dos encaminhamentos</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+
+                    <div class="border rounded-lg p-4">
+                        <p class="text-xs uppercase font-bold text-emerald-700">Deferidos</p>
+                        <strong id="rel-deferidos" class="text-2xl">0</strong>
+                    </div>
+
+                    <div class="border rounded-lg p-4">
+                        <p class="text-xs uppercase font-bold text-amber-700">Parcialmente deferidos</p>
+                        <strong id="rel-parciais" class="text-2xl">0</strong>
+                    </div>
+
+                    <div class="border rounded-lg p-4">
+                        <p class="text-xs uppercase font-bold text-red-700">Indeferidos</p>
+                        <strong id="rel-indeferidos" class="text-2xl">0</strong>
+                    </div>
+                </div>
+
+                <h3 class="font-bold text-base mb-3">Histórico de movimentações</h3>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Data</th>
+                                <th class="p-3">Registro</th>
+                                <th class="p-3">Responsável familiar</th>
+                                <th class="p-3">Descrição</th>
+                                <th class="p-3">Responsável pelo procedimento</th>
+                                <th class="p-3">Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-relatorio" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RELATÓRIO POR BENEFÍCIO -->
+            <div id="rel-painel-beneficios" class="rel-painel hidden">
+
+                <h3 class="font-bold text-base mb-1">Movimentação por benefício</h3>
+                <p class="text-xs text-slate-500 mb-3">
+                    Solicitações, concessões e entregas são contabilizadas separadamente.
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Benefício</th>
+                                <th class="p-3">Solicitações</th>
+                                <th class="p-3">Unidades solicitadas</th>
+                                <th class="p-3">Concessões</th>
+                                <th class="p-3">Unidades concedidas</th>
+                                <th class="p-3">Entregas</th>
+                                <th class="p-3">Unidades entregues</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-rel-beneficios" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RELATÓRIO NOMINAL -->
+            <div id="rel-painel-nominal" class="rel-painel hidden">
+
+                <h3 class="font-bold text-base mb-1">Relatório nominal por responsável familiar</h3>
+                <p class="text-xs text-slate-500 mb-3">
+                    Cada família é representada pelo responsável familiar cadastrado.
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Responsável familiar</th>
+                                <th class="p-3">CRAS</th>
+                                <th class="p-3">Encaminhamentos</th>
+                                <th class="p-3">Benefícios concedidos</th>
+                                <th class="p-3">Unidades concedidas</th>
+                                <th class="p-3">Unidades entregues</th>
+                                <th class="p-3 no-print">Histórico</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-rel-nominal" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RESPONSÁVEIS E TRAMITAÇÃO -->
+            <div id="rel-painel-profissionais" class="rel-painel hidden">
+
+                <h3 class="font-bold text-base mb-1">Responsáveis e tramitação</h3>
+                <p class="text-xs text-slate-500 mb-3">
+                    Identificação dos profissionais envolvidos em cada etapa do fluxo.
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Profissional</th>
+                                <th class="p-3">Encaminhamentos pelo CRAS</th>
+                                <th class="p-3">Concessões pelo Departamento</th>
+                                <th class="p-3">Entregas realizadas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-rel-profissionais" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+</main>
+
+<footer class="bg-slate-800 text-slate-300 text-center py-4 text-xs mt-auto">
+    © 2026 SisSocial — Projeto demonstrativo de extensão universitária. Desenvolvido por RENATO.
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
